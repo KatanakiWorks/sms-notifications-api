@@ -5,14 +5,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from .config import settings
 from .models.database import init_db
-from .routes import clients, messages, sms_direct
+from .routes import account, clients, messages, sms_direct
 from .services.sms_service import PROVIDERS
 
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
 def verify_api_key(api_key: str = Security(api_key_header)):
-    if api_key != settings.API_KEY:
+    if api_key != settings.API_KEY and not account.valid_session(api_key):
         raise HTTPException(status_code=403, detail="Clé API invalide")
 
 
@@ -35,6 +35,7 @@ app.add_middleware(
 app.include_router(clients.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 app.include_router(messages.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 app.include_router(sms_direct.router, prefix="/api")
+app.include_router(account.router, prefix="/api")
 
 
 @app.on_event("startup")

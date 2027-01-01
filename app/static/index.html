@@ -196,12 +196,12 @@ const MODELES={"Promo":"Promo : -20% sur toute la boutique aujourd'hui !","Comma
 const COCHE='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M3 10.5l5 5L17.5 5"/></svg>';
 let clients=[],config={},choix='tous',coches=new Set(),minuteur;
 
-async function api(chemin,corps){
-  const o={headers:{'X-API-Key':localStorage.cle||''}};
+async function api(chemin,corps,cle=localStorage.cle||''){
+  const o={headers:{'X-API-Key':cle}};
   if(corps){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(corps)}
   let r;
   try{r=await fetch('/api'+chemin,o)}catch{throw Error('Le serveur ne répond pas. Vérifie ta connexion.')}
-  if(r.status===403){localStorage.removeItem('cle');location.hash='cle';throw Error("Cette clé n'est pas la bonne.")}
+  if(r.status===403){localStorage.removeItem('cle');location.hash='entrer';throw Error('Entre de nouveau ton numéro et ton code.')}
   if(!r.ok){const d=(await r.json().catch(()=>({}))).detail;throw Error(typeof d==='string'?d:'Le serveur a refusé la demande ('+r.status+').')}
   return r.json();
 }
@@ -304,10 +304,18 @@ async function montreEnvoyes(){
   const tous=await api('/messages/?limit=200'),l=await Promise.all(tous.slice(0,30).map(detail));
   if(location.hash!=='#envoyes')return;
   $('tete').innerHTML='<h1>SMS envoyés</h1>';
-  $('corps').innerHTML=`<div class="liste">${l.length?historique(l,l):"<h2>Aucun SMS envoyé pour l'instant.</h2>"}</div>${tous.length>30?'<p class="compte">Les 30 derniers sont affichés.</p>':''}<button class="plus" id="sortir">Retirer ma clé de cet appareil</button><div class="pied"><a class="agir" href="#qui">Écrire un SMS</a></div>`;
-  $('sortir').onclick=()=>{localStorage.removeItem('cle');location.hash='cle'};
+  $('corps').innerHTML=`<div class="liste">${l.length?historique(l,l):"<h2>Aucun SMS envoyé pour l'instant.</h2>"}</div>${tous.length>30?'<p class="compte">Les 30 derniers sont affichés.</p>':''}<button class="plus" id="sortir">Me déconnecter</button><div class="pied"><a class="agir" href="#qui">Écrire un SMS</a></div>`;
+  $('sortir').onclick=async()=>{try{await api('/account/logout',{});localStorage.removeItem('cle');location.hash='entrer'}catch(e){echec(e)}};
 }
-function echec(e){if(location.hash!=='#cle'){$('tete').innerHTML='<h1>Ça ne répond pas.</h1>';$('corps').innerHTML=`<p class="erreur">${esc(e.message)}</p><div class="pied"><button class="agir" onclick="route()">Réessayer</button></div>`;document.body.dataset.e='duo'}}
+function echec(e){if(!/^#(entrer|compte)$/.test(location.hash)){$('tete').innerHTML='<h1>Ça ne répond pas.</h1>';$('corps').innerHTML=`<p class="erreur">${esc(e.message)}</p><div class="pied"><button class="agir" onclick="route()">Réessayer</button></div>`;document.body.dataset.e='duo'}}
+
+/* Numéro au format international, ou '' s'il ne va pas */
+const MAUVAIS_NUMERO='Ce numéro ne va pas. Il faut 8 chiffres pour le Niger, ou le numéro complet avec +.';
+function numero(v){
+  let p=v.replace(/[\s.()-]/g,'').replace(/^00/,'+');
+  if(/^\d{8}$/.test(p))p='+227'+p;else if(/^227\d{8}$/.test(p))p='+'+p;
+  return /^\+\d{8,15}$/.test(p)&&(!p.startsWith('+227')||p.length===12)?p:'';
+}
 
 /* Ajouter un client */
 function montreAjouter(){
@@ -315,33 +323,42 @@ function montreAjouter(){
   $('corps').innerHTML=`<form><label class="ligne">Nom<input class="saisir" name="nom" required maxlength="200" autocomplete="off"></label><label class="ligne">Numéro<input class="saisir" name="tel" type="tel" required autocomplete="off"><small>Pour le Niger, les 8 chiffres suffisent.</small></label><label class="ligne">Groupes, si tu veux<input class="saisir" name="tags" autocomplete="off" autocapitalize="none"><small>Par exemple : vip, niamey</small></label><div class="pied"><p class="erreur" role="alert"></p><button class="agir">Ajouter ce client</button></div></form>`;
   const f=$('corps').firstChild;f.nom.focus();
   f.onsubmit=async e=>{e.preventDefault();const err=f.querySelector('.erreur'),b=f.querySelector('.agir');err.textContent='';
-    let p=f.tel.value.replace(/[\s.()-]/g,'').replace(/^00/,'+');if(/^\d{8}$/.test(p))p='+227'+p;else if(/^227\d{8}$/.test(p))p='+'+p;
-    if(!/^\+\d{8,15}$/.test(p)||/^\+227/.test(p)&&p.length!==12){err.textContent='Ce numéro ne va pas. Il faut 8 chiffres pour le Niger, ou le numéro complet avec +.';f.tel.focus();return}
+    const p=numero(f.tel.value);
+    if(!p){err.textContent=MAUVAIS_NUMERO;f.tel.focus();return}
     b.disabled=true;
     try{const c=await api('/clients/',{name:f.nom.value.trim(),phone:p,tags:f.tags.value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean).join(',')});if(choix==='main')coches.add(c.id);location.hash='qui'}
     catch(x){err.textContent=x.message;b.disabled=false}};
 }
-function montreCle(){
-  $('tete').innerHTML="<h1>Entre ta clé d'accès</h1>";
-  $('corps').innerHTML=`<form><label class="ligne">Clé<input class="saisir" name="cle" type="password" required autocomplete="current-password"><small>C'est la valeur API_KEY du fichier .env, sur le serveur. Elle reste sur cet appareil.</small></label><div class="pied"><p class="erreur" role="alert"></p><button class="agir">Ouvrir</button></div></form>`;
-  const f=$('corps').firstChild;f.cle.focus();
-  f.onsubmit=async e=>{e.preventDefault();const v=f.cle.value.trim();
-    if(/[^\x20-\x7e]/.test(v)){f.querySelector('.erreur').textContent="Cette clé n'est pas la bonne.";return}
-    localStorage.cle=v;
-    try{config=await api('/config');location.hash=''}catch(x){localStorage.removeItem('cle');f.querySelector('.erreur').textContent=x.message}};
+/* Entrer : numéro + code secret. La clé d'installation ne sert qu'à créer le compte ou à changer un code oublié. */
+function montreEntrer(){
+  const neuf=location.hash==='#compte';
+  $('tete').innerHTML=neuf?'<h1>Choisis ton code secret</h1>':'<h1>Entre dans ta boutique</h1>';
+  $('corps').innerHTML=`<form><label class="ligne">Ton numéro<input class="saisir" name="tel" type="tel" required autocomplete="username"></label><label class="ligne">${neuf?'Ton nouveau code secret':'Ton code secret'}<input class="saisir" name="code" type="password" inputmode="numeric" maxlength="6" required autocomplete="${neuf?'new':'current'}-password"><small>6 chiffres</small></label>${neuf?`<label class="ligne">Encore une fois, le même code<input class="saisir" name="code2" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password"></label><label class="ligne">Clé d'installation<input class="saisir" name="cle" type="password" required autocomplete="off"><small>La personne qui a installé SMS Niger l'a. Elle ne sert qu'ici.</small></label>`:''}<a class="plus" href="#${neuf?'entrer':'compte'}">${neuf?"J'ai déjà un code":'Première fois, ou code oublié ?'}</a><div class="pied"><p class="erreur" role="alert"></p><button class="agir">${neuf?'Garder ce code':'Entrer'}</button></div></form>`;
+  const f=$('corps').firstChild,err=f.querySelector('.erreur'),b=f.querySelector('.agir');
+  f.tel.value=localStorage.numero||'';(f.tel.value?f.code:f.tel).focus();
+  f.onsubmit=async e=>{e.preventDefault();err.textContent='';
+    const phone=numero(f.tel.value),code=f.code.value;
+    if(!phone){err.textContent=MAUVAIS_NUMERO;f.tel.focus();return}
+    if(!/^[0-9]{6}$/.test(code)){err.textContent='Le code doit avoir 6 chiffres.';f.code.focus();return}
+    if(neuf&&code!==f.code2.value){err.textContent='Les deux codes ne sont pas pareils.';f.code2.focus();return}
+    if(neuf&&/[^\x20-\x7e]/.test(f.cle.value)){err.textContent="La clé d'installation n'est pas la bonne.";return}
+    b.disabled=true;
+    try{localStorage.cle=(await api(neuf?'/account/':'/account/login',{phone,code},neuf?f.cle.value.trim():'')).token;localStorage.numero=phone;location.hash=''}
+    catch(x){err.textContent=x.message;b.disabled=false}};
 }
 
 async function route(){
   clearTimeout(minuteur);
   const h=location.hash.slice(1);
-  if(h&&h!=='cle'&&!localStorage.cle||!h&&!localStorage.cle){if(h!=='cle'){location.hash='cle';return}}
-  const duo=/^(sms-\d+|envoyes|ajouter|cle)$/.test(h);
-  $('lien-envoyes').hidden=h==='cle';
+  const dehors=h==='entrer'||h==='compte';
+  if(!dehors&&!localStorage.cle){location.hash='entrer';return}
+  const duo=dehors||/^(sms-\d+|envoyes|ajouter)$/.test(h);
+  $('lien-envoyes').hidden=dehors;
   if(duo){$('tete').innerHTML='';$('corps').innerHTML=''}
   document.body.dataset.e=duo?'duo':h==='qui'||h==='message'?h:'accueil';
   scrollTo(0,0);
   try{
-    if(h==='cle')return montreCle();
+    if(dehors)return montreEntrer();
     if(h==='ajouter')return montreAjouter();
     if(h==='envoyes')return await montreEnvoyes();
     if(h.startsWith('sms-'))return await montreSms(+h.slice(4));

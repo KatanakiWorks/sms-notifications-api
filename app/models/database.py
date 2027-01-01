@@ -63,6 +63,20 @@ def init_db():
                 FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
             );
 
+            CREATE TABLE IF NOT EXISTS account (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                phone TEXT NOT NULL,
+                salt TEXT NOT NULL,
+                code_hash TEXT NOT NULL,
+                failures INTEGER DEFAULT 0,
+                locked_until REAL DEFAULT 0
+            );
+
+            CREATE TABLE IF NOT EXISTS sessions (
+                token_hash TEXT PRIMARY KEY,
+                expires_at REAL NOT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_clients_phone ON clients(phone);
             CREATE INDEX IF NOT EXISTS idx_clients_tags ON clients(tags);
             CREATE INDEX IF NOT EXISTS idx_messages_status ON messages(status);
