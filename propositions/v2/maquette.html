@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMS Niger, proposition 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&display=block">
+<style>
+:root{--vert:#0c3f33;--vert2:#175546;--clair:#f1f4ee;--fond:#eef1ea;--encre:#10211b;--gris:#52625a;--trait:#c6d0c6;--safran:#f5b53a}
+*{box-sizing:border-box;margin:0}
+body{font:450 17px/1.4 "Mona Sans",sans-serif;color:var(--encre);background:var(--fond);-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--safran);outline-offset:3px}
+svg{display:block;flex:none}
+h1{font-weight:650;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
+.agir{display:flex;align-items:center;justify-content:center;background:var(--safran);color:#1d1604;font-weight:650;font-size:20px;height:64px;border-radius:16px;letter-spacing:-.01em;padding:0 30px;flex:none}
+section{min-height:100dvh;display:none;flex-direction:column;padding:0 22px 22px}
+[data-e=accueil] .accueil,[data-e=qui] .qui,[data-e=message] .message,[data-e=envoye] .envoye{display:flex}
+
+/* Téléphones des clients : tout est en em, donc une seule taille à régler */
+.tel{width:17em;height:34.5em;background:#07100d;border-radius:2.6em;padding:.5em;flex:none}
+.ecran{background:#fbfcfa;color:#17201c;border-radius:2.15em;height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.ecran::before{content:"";position:absolute;top:.75em;left:50%;width:.72em;height:.72em;margin-left:-.36em;border-radius:50%;background:#07100d}
+.statut{display:flex;justify-content:space-between;align-items:center;padding:.75em 1.5em .5em;font-size:.78em;font-weight:600}
+.statut svg{width:2.9em;height:1em}
+.exp{display:flex;align-items:center;gap:.6em;padding:.75em 1em .8em;font-weight:650;font-size:1.12em;border-bottom:1px solid #e3e8e2}
+.exp svg{width:1em;height:1em}
+.fil{flex:1;padding:1em .9em}
+.fil time{display:block;text-align:center;font-size:.76em;color:#66736c;margin-bottom:1em}
+.bulle{background:#cde4d2;border-radius:1.25em 1.25em 1.25em .3em;padding:.7em .85em .75em;font-size:1.48em;line-height:1.24;font-weight:550;width:97%}
+.saisie{margin:.8em .9em 1.1em;border-radius:2em;background:#edf0ec;color:#66736c;padding:.65em 1.1em;font-size:.9em}
+/* Téléphone à touches */
+.petit{width:12em;height:28em;background:#dfe4dc;color:#17201c;border-radius:1.9em 1.9em 2.6em 2.6em;padding:1em .95em 1.2em;display:flex;flex-direction:column;flex:none}
+.petit>i{width:2.6em;height:.28em;border-radius:1em;background:#7d8a82;margin:0 auto .8em}
+.lcd{background:#07100d;border-radius:.7em;padding:.45em}
+.lcd div{background:#c9ddd6;border-radius:.3em;height:10.2em;padding:.45em .5em;display:flex;flex-direction:column;font-size:1.12em;line-height:1.2;font-weight:600}
+.lcd b{font-weight:750;margin-bottom:.3em}.lcd p{flex:1}
+.lcd small{display:flex;justify-content:space-between;font-size:.74em;font-weight:650}
+.nav{display:grid;grid-template-columns:1fr 3.3em 1fr;gap:.5em;margin:.9em 0 .7em;align-items:center}
+.nav span{height:1.5em;border-radius:.6em;background:#bcc6bd}
+.nav span:nth-child(2){height:3em;border-radius:1em;background:#aab6ac;border:.55em solid #bcc6bd}
+.nav span:first-child{border-bottom:.28em solid #2b8a55}.nav span:last-child{border-bottom:.28em solid #b23a2e}
+.touches{display:grid;grid-template-columns:repeat(3,1fr);gap:.42em .5em;flex:1}
+.touches span{background:#f4f6f2;border-radius:.55em;display:grid;place-items:center;font-weight:700;font-size:.95em}
+
+/* Accueil */
+.accueil{background:var(--vert);color:var(--clair)}
+.barre{height:62px;display:flex;align-items:center;justify-content:space-between;font-weight:700;flex:none}
+.barre a{font-weight:500}
+.accueil h1{font-size:39px;margin:2px 0 10px}
+.accueil .sous{color:#bcd0c5;font-size:17px;text-wrap:balance}
+.scene{display:flex;justify-content:space-between;align-items:flex-end;margin:auto 0;padding:14px 0 18px}
+.chez{display:flex;flex-direction:column;align-items:center;gap:9px;font-weight:600;font-size:16px}
+.chez .tel{font-size:11.7px}.chez .petit{font-size:11.2px}
+.f,.comment{display:none}
+
+/* Étapes */
+.titre{font-size:33px;margin:14px 0 20px}
+.avance{display:flex;align-items:center;gap:7px;height:62px;font-size:16px;color:var(--gris);flex:none}
+.avance span{flex:1}.avance i{width:38px;height:6px;border-radius:3px;background:var(--trait)}.avance i.ok{background:var(--vert)}
+.choix{border:2px solid var(--vert);border-radius:18px;overflow:hidden;background:var(--vert)}
+.choix button{background:#fbfcfa;display:flex;align-items:center;gap:14px;width:100%;padding:0 18px;height:58px;font-size:18px;font-weight:600}
+.choix button+button{border-top:1px solid var(--trait)}
+.choix em{font-style:normal;font-weight:450;font-size:16px;color:var(--gris);margin-left:auto}
+.choix .oui{background:var(--vert);color:var(--clair);height:72px;font-size:21px}.choix .oui em{color:#c5d8cc}
+.rond{width:22px;height:22px;border-radius:50%;border:2px solid #8b9a91;flex:none}.oui .rond{border:7px solid var(--safran);background:var(--vert)}
+.liste{margin:24px 0 0}
+.liste h2{font-size:17px;font-weight:600;margin-bottom:4px}
+.pers{display:flex;align-items:center;justify-content:space-between;padding:11px 0;gap:12px}
+.pers b{font-weight:600;font-size:18px;display:block;line-height:1.3}.pers small{font-size:16px;color:var(--gris)}
+.pers+.pers{border-top:1px solid var(--trait)}
+.plus{font-weight:600;color:var(--vert);padding:12px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;align-self:flex-start}
+.pied{margin-top:auto;padding-top:16px;display:flex;flex-direction:column}
+.modeles{display:flex;gap:8px;margin-bottom:12px}
+.modeles button{border:1.5px solid #93a298;border-radius:10px;padding:0 12px;height:44px;font-size:16px;font-weight:550;white-space:nowrap}
+.modeles .oui{background:var(--vert);border-color:var(--vert);color:var(--clair)}
+.champ{background:#fff;border:2px solid var(--vert);border-radius:18px;padding:16px 18px;font-size:22px;line-height:1.3;font-weight:550;min-height:112px}
+.champ::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--vert);vertical-align:-.2em;margin-left:2px}
+.compte{font-size:16px;color:var(--gris);margin:9px 0 0}
+.apercu{background:var(--vert);color:var(--clair);margin:20px -22px 0;padding:18px 22px 0;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.apercu p{font-weight:600;margin-bottom:14px}
+.apercu .tel{font-size:16px}
+.message{height:100dvh;padding-bottom:0}
+.message .pied{background:var(--vert);margin:0 -22px;padding:14px 22px 22px;position:relative}
+
+/* Envoyé */
+.envoye .haut{background:var(--vert);color:var(--clair);margin:0 -22px;padding:0 22px 26px}
+.envoye h1{font-size:39px;margin:12px 0 20px}
+.envoye .bulle{width:100%;font-size:19px;color:#17201c;border-radius:20px 20px 5px 20px;padding:15px 18px}
+.avant{margin:22px -22px 0;padding:18px 22px 10px;background:#dfe6dc}.avant h2{font-size:17px;font-weight:600}.avant .plus{align-self:center}.pers .non{color:#a3241b;font-weight:550}
+.envoye .liste{margin-top:12px}
+.fait{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;color:#17634a}
+
+@media(min-width:900px){
+  section{padding:0 72px 40px}
+  .barre{height:92px;font-size:20px}
+  .f{display:flex}
+  .accueil{display:none}
+  [data-e=accueil] .accueil{display:grid;grid-template:92px auto minmax(0,1fr)/minmax(0,1fr) auto;column-gap:40px;height:100dvh;min-height:0;padding-bottom:0;overflow:hidden}
+  .accueil .barre,.accueil h1{grid-column:1/3}
+  .accueil .mots{display:contents}
+  .accueil h1{font-size:68px;margin:12px 0 42px;white-space:nowrap}
+  .accueil .suite{grid-column:1;grid-row:3;padding:34px 0 56px;display:flex;flex-direction:column}
+  .comment{display:block;list-style:none;padding:0;margin-top:auto;font-size:21px;font-weight:550}
+  .comment li{display:flex;gap:16px;padding:13px 0;border-top:1px solid #2f6354}.comment b{color:var(--safran);width:16px}
+  .accueil .sous{font-size:25px;line-height:1.3;margin-bottom:34px;color:#d3e2d9}
+  .accueil .agir{height:76px;font-size:24px;padding:0 38px}
+  .scene{grid-column:2;grid-row:3;gap:28px;margin:0;padding:0;align-items:flex-start}
+  .chez{font-size:20px;gap:14px}.chez .tel{font-size:18.4px;height:42em}.chez .petit{font-size:18.4px}
+  /* l'application : deux questions à gauche, le résultat à droite */
+  [data-e=app]{display:grid;grid-template:84px 1fr/420px minmax(0,1fr) 470px;height:100dvh;overflow:hidden}
+  [data-e=app] section{display:flex;min-height:0;height:auto}
+  [data-e=app] :is(.accueil,.envoye){display:none}
+  [data-e=app] .bandeau{display:flex;grid-column:1/3;padding:0 48px;align-items:center;justify-content:space-between;font-weight:700;font-size:19px}
+  [data-e=app] .bandeau a{font-weight:500;font-size:17px}
+  [data-e=app] .avance,[data-e=app] .qui .pied{display:none}
+  [data-e=app] .qui{grid-area:2/1;padding:0 0 30px 48px}
+  [data-e=app] .message{grid-area:2/2;padding:0 48px 62px 56px;position:static}
+  .titre{font-size:30px;margin:18px 0 22px}
+  [data-e=app] .champ{height:356px;font-size:41px;line-height:1.25;padding:22px 24px}
+  [data-e=app] .apercu{position:absolute;right:0;top:0;width:470px;height:100dvh;margin:0;padding:30px 0 0;font-size:20px}
+  [data-e=app] .apercu .tel{font-size:22.2px}
+  [data-e=app] .message .pied{background:none;margin:26px 0 0;padding:0}
+  [data-e=app] .agir{height:76px;font-size:24px}
+}
+.bandeau{display:none}
+@media(min-width:900px){[data-e=app] .bandeau{display:flex}}
+</style></head>
+<body>
+<header class="bandeau"><span>SMS Niger</span><a href="?e=envoye">SMS envoyés</a></header>
+
+<section class="accueil">
+  <div class="barre"><span>SMS Niger</span><a href="?e=envoye">SMS envoyés</a></div>
+  <div class="mots">
+    <h1>Écris un SMS. Tous tes clients le reçoivent.</h1>
+    <div class="suite"><p class="sous">Même sur un petit téléphone, même sans Internet.</p>
+    <a class="agir f" style="width:max-content" href="?e=app">Écrire un SMS</a>
+    <ol class="comment"><li><b>1</b>Choisis tes clients</li><li><b>2</b>Écris ton message</li><li><b>3</b>Envoie à tous d'un coup</li></ol></div>
+  </div>
+  <div class="scene">
+    <div class="chez">Amadou<div data-tel></div></div>
+    <div class="chez f">Fatima<div data-tel></div></div>
+    <div class="chez">Ibrahim<div data-petit></div></div>
+  </div>
+  <a class="agir mob" href="?e=qui">Écrire un SMS</a>
+</section>
+
+<section class="qui">
+  <div class="avance"><span>Étape 1 sur 2</span><i class="ok"></i><i></i></div>
+  <h1 class="titre">Qui doit recevoir le SMS ?</h1>
+  <div class="choix" role="radiogroup">
+    <button class="oui" role="radio" aria-checked="true"><i class="rond"></i>Tous mes clients<em>3</em></button>
+    <button role="radio" aria-checked="false"><i class="rond"></i>Seulement les VIP<em>1</em></button>
+    <button role="radio" aria-checked="false"><i class="rond"></i>Seulement Niamey<em>1</em></button>
+    <button role="radio" aria-checked="false"><i class="rond"></i>Seulement Premium<em>1</em></button>
+  </div>
+  <div class="liste"><h2>Ils vont le recevoir</h2><div data-pers></div></div>
+  <button class="plus">Ajouter un client</button>
+  <div class="pied"><a class="agir" href="?e=message">Continuer</a></div>
+</section>
+
+<section class="message">
+  <div class="avance"><span>Étape 2 sur 2</span><i class="ok"></i><i class="ok"></i></div>
+  <h1 class="titre">Que veux‑tu leur dire ?</h1>
+  <div class="modeles"><button class="oui">Promo</button><button>Commande prête</button><button>Offre</button></div>
+  <div class="champ">Promo : -20% sur toute la boutique aujourd'hui !</div>
+  <p class="compte">48 caractères, donc 1 SMS par client</p>
+  <div class="apercu"><p>Ce que tes clients verront</p><div data-tel></div></div>
+  <div class="pied"><a class="agir" href="?e=envoye">Envoyer à 3 clients</a></div>
+</section>
+
+<section class="envoye">
+  <div class="haut"><div class="barre"><span>SMS Niger</span><a>SMS envoyés</a></div>
+  <h1>Ton SMS est parti chez 3 clients.</h1>
+  <p class="bulle">Promo : -20% sur toute la boutique aujourd'hui !</p></div>
+  <div class="liste" data-fait></div>
+  <div class="avant"><h2>Avant celui-ci</h2>
+    <div class="pers"><span><b>Notification importante</b><small class="non">Pas parti chez 3 clients</small></span><button class="plus">Renvoyer</button></div>
+    <div class="pers"><span><b>Bonjour, votre commande est prête !</b><small>Parti chez Amadou à 13:44</small></span></div></div>
+  <div class="pied"><a class="agir" href="?e=qui">Écrire un autre SMS</a></div>
+</section>
+<script>
+document.body.dataset.e=new URLSearchParams(location.search).get('e')||'accueil';
+const sms="Promo\u00a0: \u201120% sur toute la boutique aujourd'hui\u00a0!";
+const tous=(s,h)=>document.querySelectorAll(s).forEach(x=>x.outerHTML=h);
+tous('[data-tel]',`<div class="tel"><div class="ecran"><div class="statut"><span>13:45</span><svg viewBox="0 0 44 15" fill="currentColor"><path d="M0 14L14 1v13z"/><rect x="21" y="3" width="20" height="10" rx="3"/><rect x="42" y="6" width="2" height="4"/></svg></div><div class="exp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2L4 8l6 6"/></svg>Ta boutique</div><div class="fil"><time>Aujourd'hui, 13:45</time><p class="bulle">${sms}</p></div><div class="saisie">Répondre</div></div></div>`);
+tous('[data-petit]',`<div class="petit"><i></i><div class="lcd"><div><b>Ta boutique</b><p>${sms}</p><small><span>Options</span><span>Retour</span></small></div></div><div class="nav"><span></span><span></span><span></span></div><div class="touches">${[..."123456789*0#"].map(k=>`<span>${k}</span>`).join('')}</div></div>`);
+const gens=[["Amadou Boubacar","+227 12 34 56 78"],["Fatima Abdou","+227 87 65 43 21"],["Ibrahim Mahamadou","+227 90 12 34 56"]];
+const coche='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#17634a" stroke-width="2.8"><path d="M3 10.5l5 5L17.500 5"/></svg>';
+tous('[data-pers]',gens.map(([n,t])=>`<div class="pers"><span><b>${n}</b><small>${t}</small></span>${coche}</div>`).join(''));
+document.querySelector('[data-fait]').innerHTML=gens.map(([n,t])=>`<div class="pers"><span><b>${n}</b><small>${t}</small></span><span class="fait">${coche}Parti à 13:45</span></div>`).join('');
+document.querySelectorAll('.champ,.envoye .bulle').forEach(x=>x.textContent=sms);
+if(innerWidth>899)document.querySelectorAll('.mob').forEach(x=>x.remove());
+</script>
+</body></html>

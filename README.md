@@ -66,10 +66,24 @@ python -m uvicorn app.main:app --reload --port 8000
 
 Ou double-cliquez sur **`run.bat`** (Windows).
 
-### 6. Ouvrir l'API
+### 6. Ouvrir l'application
 
+- **Interface (telephone et ordinateur)** : http://localhost:8000/app
 - **Documentation Swagger** : http://localhost:8000/docs
 - **Documentation ReDoc** : http://localhost:8000/redoc
+
+---
+
+## Interface
+
+`/app` permet d'envoyer un SMS sans ecrire de code : choisir les clients, ecrire le message, voir pour qui il est parti et renvoyer en cas d'echec.
+
+- A la premiere ouverture, entrez la valeur `API_KEY` du fichier `.env`. Elle est gardee dans le navigateur de l'appareil.
+- Avec `SMS_PROVIDER=console`, l'interface affiche "Mode test" : aucun SMS ne part.
+- Un SMS fait 160 caracteres, mais seulement 70 si le texte contient un caractere comme `ê` ou `’`. L'interface affiche le nombre de SMS par client.
+- "Parti" veut dire accepte par le provider, pas forcement recu par le client.
+
+Test : `python -m tests.test_interface`
 
 ---
 
@@ -436,6 +450,8 @@ sms-notifications-api/
 │   ├── models/
 │   │   ├── database.py      # SQLite - tables clients, messages
 │   │   └── schemas.py       # Modeles Pydantic (validation)
+│   ├── static/
+│   │   └── index.html       # Interface web (/app)
 │   ├── routes/
 │   │   ├── clients.py       # CRUD clients
 │   │   ├── messages.py      # Envoi de messages (batch)

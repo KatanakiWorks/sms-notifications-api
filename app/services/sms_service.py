@@ -222,17 +222,19 @@ class AndroidGatewayProvider(SMSProvider):
             return SMSResult(success=False, error=str(e))
 
 
+PROVIDERS = {
+    "twilio": TwilioProvider,
+    "freemobile": FreeMobileProvider,
+    "moov_niger": MoovNigerProvider,
+    "airtel_niger": AirtelNigerProvider,
+    "orange_niger": OrangeNigerProvider,
+    "android_gateway": AndroidGatewayProvider,
+}
+
+
 def get_sms_provider() -> SMSProvider:
     provider = os.getenv("SMS_PROVIDER", "console").lower()
-    providers = {
-        "twilio": TwilioProvider,
-        "freemobile": FreeMobileProvider,
-        "moov_niger": MoovNigerProvider,
-        "airtel_niger": AirtelNigerProvider,
-        "orange_niger": OrangeNigerProvider,
-        "android_gateway": AndroidGatewayProvider,
-    }
-    provider_class = providers.get(provider)
+    provider_class = PROVIDERS.get(provider)
     if provider_class:
         return provider_class()
     return ConsoleProvider()
