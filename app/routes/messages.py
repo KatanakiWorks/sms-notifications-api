@@ -24,6 +24,8 @@ def _send_sms_async(message_id: int, recipients: list[dict], content: str):
                     "UPDATE message_recipients SET status = 'failed', error = ? WHERE id = ?",
                     (result.error, r["id"])
                 )
+            # Libère la base entre deux SMS : sinon connexion et ajouts échouent pendant un long envoi.
+            conn.commit()
 
         sent_count = conn.execute(
             "SELECT COUNT(*) as c FROM message_recipients WHERE message_id = ? AND status = 'sent'", (message_id,)

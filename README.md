@@ -66,10 +66,27 @@ python -m uvicorn app.main:app --reload --port 8000
 
 Ou double-cliquez sur **`run.bat`** (Windows).
 
-### 6. Ouvrir l'API
+### 6. Ouvrir l'application
 
+- **Interface (telephone et ordinateur)** : http://localhost:8000/app
 - **Documentation Swagger** : http://localhost:8000/docs
 - **Documentation ReDoc** : http://localhost:8000/redoc
+
+---
+
+## Interface
+
+`/app` permet d'envoyer un SMS sans ecrire de code : choisir les clients, ecrire le message, voir pour qui il est parti et renvoyer en cas d'echec.
+
+- On entre avec son numero et un code secret a 6 chiffres. Un seul compte par installation.
+- La premiere fois, ou si le code est oublie : "Premiere fois, ou code oublie ?". Il faut alors la valeur `API_KEY` du fichier `.env`, une seule fois. Changer le code deconnecte tous les appareils.
+- Apres 5 codes faux, l'entree est bloquee 15 minutes. Une connexion dure 90 jours.
+- En ligne, utilisez HTTPS : sans lui, le code circule en clair.
+- Avec `SMS_PROVIDER=console`, l'interface affiche "Mode test" : aucun SMS ne part.
+- Un SMS fait 160 caracteres, mais seulement 70 si le texte contient un caractere comme `ê` ou `’`. L'interface affiche le nombre de SMS par client.
+- "Parti" veut dire accepte par le provider, pas forcement recu par le client.
+
+Test : `python -m tests.test_interface`
 
 ---
 
@@ -436,7 +453,10 @@ sms-notifications-api/
 │   ├── models/
 │   │   ├── database.py      # SQLite - tables clients, messages
 │   │   └── schemas.py       # Modeles Pydantic (validation)
+│   ├── static/
+│   │   └── index.html       # Interface web (/app)
 │   ├── routes/
+│   │   ├── account.py       # Entree par numero + code secret
 │   │   ├── clients.py       # CRUD clients
 │   │   ├── messages.py      # Envoi de messages (batch)
 │   │   └── sms_direct.py    # Endpoint /api/send (compatible SaaS)
@@ -475,6 +495,8 @@ SQLite automatiquement cree au premier lancement (`sms_notifications.db`).
 | `clients` | Nom, telephone (+227...), tags, statut actif/inactif |
 | `messages` | Contenu du message, statut, nombre de destinataires |
 | `message_recipients` | Lien entre message et client, statut d'envoi |
+| `account` | Numero et code secret (hache) de la boutique |
+| `sessions` | Appareils connectes |
 
 ---
 

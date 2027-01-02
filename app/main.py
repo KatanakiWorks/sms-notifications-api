@@ -1,15 +1,18 @@
+from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException, Security
 from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from .config import settings
 from .models.database import init_db
-from .routes import clients, messages, sms_direct
+from .routes import account, clients, messages, sms_direct
+from .services.sms_service import PROVIDERS
 
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
 def verify_api_key(api_key: str = Security(api_key_header)):
-    if api_key != settings.API_KEY:
+    if api_key != settings.API_KEY and not account.valid_session(api_key):
         raise HTTPException(status_code=403, detail="Clé API invalide")
 
 
@@ -32,6 +35,7 @@ app.add_middleware(
 app.include_router(clients.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 app.include_router(messages.router, prefix="/api", dependencies=[Depends(verify_api_key)])
 app.include_router(sms_direct.router, prefix="/api")
+app.include_router(account.router, prefix="/api")
 
 
 @app.on_event("startup")
@@ -47,6 +51,19 @@ def root():
         "docs": "/docs",
         "provider": settings.SMS_PROVIDER
     }
+
+
+@app.get("/app", include_in_schema=False)
+def interface():
+    return FileResponse(Path(__file__).parent / "static" / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/config", tags=["Interface"], dependencies=[Depends(verify_api_key)])
+def interface_config():
+    """Ce que l'interface doit savoir : mode test (rien ne part vraiment) et nom de l'expéditeur."""
+    provider = settings.SMS_PROVIDER.lower()
+    sender = settings.TWILIO_PHONE_NUMBER if provider == "twilio" else getattr(settings, f"{provider.upper()}_SENDER", "")
+    return {"test": provider not in PROVIDERS, "sender": sender}
 
 
 @app.get("/health", tags=["Health"])

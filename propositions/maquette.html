@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMS Niger, proposition de style</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&display=block">
+<style>
+:root{--champ:#0d4236;--clair:#e9f0ea;--doux:#a9c4b6;--papier:#dfe4df;--encre:#101a16;--gris:#4c5a53;--panne:#a3241b}
+*{box-sizing:border-box;margin:0}
+body{font:450 17px/1.35 "Mona Sans",sans-serif;background:var(--papier);color:var(--encre);-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+svg{display:block;flex:none}
+h1,h2{font-size:21px;font-weight:550;line-height:1.1}
+.nu{white-space:nowrap}
+
+/* Écrire : le message est l'écran */
+.ecrire{background:var(--champ);color:var(--clair);display:flex;flex-direction:column;height:100dvh}
+.tete{display:flex;justify-content:space-between;align-items:center;padding:0 22px;height:64px}
+.tete b{font-weight:700}
+.tete a{padding:12px 0}
+.pour{display:flex;justify-content:space-between;align-items:center;margin:0 22px;padding:6px 0 18px;font-size:21px;font-weight:550}
+.boite{flex:1;min-height:0;margin:0 22px}
+.message{font-weight:600;line-height:.98;letter-spacing:-.035em;outline:0;overflow-wrap:break-word}
+.curseur{position:absolute;margin-top:.1em;width:.055em;height:.82em;background:currentColor;margin-left:.05em}
+.mesure{padding:16px 22px 18px;color:var(--doux)}
+.mesure strong{color:var(--clair);font-weight:550}
+.envoyer{background:var(--clair);color:var(--champ);height:84px;padding:0 22px;font-size:25px;font-weight:650;letter-spacing:-.02em;width:100%;flex:none}
+
+/* À qui */
+.qui,.envoyes{padding:0 22px}
+.haut{display:flex;justify-content:space-between;align-items:center;height:64px;margin-bottom:10px}
+.haut a{padding:12px 0}
+.groupes{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 20px;font-size:17px;font-weight:550;color:var(--gris)}
+.groupes button{padding:9px 0;min-height:44px}
+.groupes [aria-pressed=true]{color:var(--encre);box-shadow:inset 0 -3px var(--encre)}
+.client{display:flex;align-items:center;gap:16px;width:100%;padding:17px 0;min-height:72px}
+.client span{flex:1}
+.client strong{display:block;font-size:29px;font-weight:600;font-stretch:88%;letter-spacing:-.025em;line-height:1.15;margin-bottom:3px}
+.client small,.etat{font-size:16px;color:var(--gris)}
+.case{width:34px;height:34px;background:var(--champ);color:var(--clair);display:grid;place-items:center;flex:none}
+.ajouter{font-weight:600;padding:16px 0;min-height:44px}
+
+/* Envoyés */
+.envoi{padding:0 0 30px}
+.envoi .texte{font-size:36px;font-weight:600;font-stretch:88%;line-height:1.02;letter-spacing:-.03em;margin-bottom:9px;text-wrap:balance}
+.panne .etat{color:var(--panne);font-weight:550}
+.renvoyer{background:var(--panne);color:#fff;font-weight:650;height:56px;padding:0 20px;font-size:19px;margin-top:16px}
+
+/* Téléphone : un écran à la fois */
+@media(max-width:899px){
+  body:not([data-e=ecrire]) .ecrire,body:not([data-e=qui]) .qui,body:not([data-e=envoyes]) .envoyes{display:none}
+  .qui,.envoyes{min-height:100dvh;display:flex;flex-direction:column}
+  .valider{background:var(--champ);color:var(--clair);margin:auto -22px 0;width:calc(100% + 44px)}
+}
+/* Ordinateur : tout sur un écran */
+@media(min-width:900px){
+  body{display:grid;grid-template:auto 1fr/minmax(0,1fr) 470px;height:100dvh;overflow:hidden}
+  .ecrire{grid-row:1/3}
+  .tete,.pour,.mesure,.envoyer{padding-left:44px;padding-right:44px}
+  .tete{height:84px}.pour{margin:0;font-size:25px;padding-top:0}
+  .boite{margin:6px 44px 0}
+  .mesure{font-size:18px;padding-top:34px}.envoyer{height:104px;font-size:32px}
+  .qui,.envoyes{padding:0 36px}
+  .haut{height:auto;margin:28px 0 0}.haut a,.valider,.tete a{display:none}
+  .groupes{margin:8px 0;gap:4px 22px;font-size:18px}
+  .client{min-height:0;padding:8px 0}.client strong{font-size:22px;margin:0}
+  .ajouter{padding:10px 0}
+  .envoi{padding:0 0 20px}.envoi .texte{font-size:27px;margin-bottom:5px}
+  .envoyes .haut{margin:22px 0 14px}.pour svg{display:none}
+  .renvoyer{height:46px;font-size:17px;margin-top:12px}
+}
+</style></head>
+<body>
+<section class="ecrire">
+  <div class="tete"><b>SMS Niger</b><a href="?e=envoyes">Envoyés</a></div>
+  <a class="pour" href="?e=qui"><span>À tous les clients (3)</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 8l7 7 7-7"/></svg></a>
+  <div class="boite"><div class="message" id="m"></div></div>
+  <p class="mesure"><strong id="n"></strong><br>Mode test : aucun SMS ne part pour de vrai.</p>
+  <button class="envoyer">Envoyer à 3 clients</button>
+</section>
+
+<section class="qui">
+  <div class="haut"><h1>À qui ?</h1><a href="?e=ecrire">Retour</a></div>
+  <div class="groupes"><button aria-pressed="true">Tous (3)</button><button aria-pressed="false">vip (1)</button><button aria-pressed="false">niamey (1)</button><button aria-pressed="false">premium (1)</button></div>
+  <div id="clients"></div>
+  <button class="ajouter">Ajouter un client</button>
+  <button class="envoyer valider">Choisir ces 3 clients</button>
+</section>
+
+<section class="envoyes">
+  <div class="haut"><h2>Envoyés</h2></div>
+  <div class="envoi panne"><p class="texte">Notification importante</p><p class="etat">Pas parti pour 3 clients. Le téléphone qui envoie les SMS ne répond pas : vérifie qu'il est allumé et connecté.</p><button class="renvoyer">Renvoyer aux 3 clients</button></div>
+  <div class="envoi"><p class="texte">Promo VIP : <span class="nu">‑30%</span> exclusif !</p><p class="etat">Simulé pour Amadou Boubacar<br>Aujourd'hui à 13 h 44</p></div>
+  <div class="envoi"><p class="texte">Bonjour, votre commande est prête !</p><p class="etat">Simulé pour Amadou Boubacar<br>Aujourd'hui à 13 h 44</p></div>
+  <button class="envoyer valider">Écrire un message</button>
+</section>
+<script>
+const q=new URLSearchParams(location.search);
+document.body.dataset.e=q.get('e')||'ecrire';
+const texte=q.get('t')||"Promo : -20% sur toute la boutique aujourd'hui !";
+const coche='<i class="case"><svg width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 9.5l4 4 8-9"/></svg></i>';
+clients.innerHTML=[["Amadou Boubacar","+227 12 34 56 78","vip, niamey"],["Fatima Abdou","+227 87 65 43 21","premium"],["Ibrahim Mahamadou","+227 90 12 34 56",""]]
+ .map(([n,t,g])=>`<button class="client" role="checkbox" aria-checked="true"><span><strong>${n}</strong><small>${t}${g?', '+g:''}</small></span>${coche}</button>`).join('');
+// Un SMS : 160 caractères, ou 70 dès qu'un caractère sort de l'alphabet GSM 03.38 (ê, ç, ’...).
+const gsm=/^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà]*$/.test(texte);
+const max=gsm?160:70,suite=gsm?153:67,nb=texte.length<=max?1:Math.ceil(texte.length/suite);
+n.textContent=`${texte.length} caractères. ${nb} SMS par client.`;
+m.textContent=texte.replace(/ ([:!?])/g,'\u00a0$1').replace(/-(?=\d)/g,'\u2011');m.insertAdjacentHTML('beforeend','<i class="curseur"></i>');
+function remplir(){
+  const b=m.parentElement;let top={h:0};m.style.overflowWrap='normal';
+  for(let w=78;w<=125;w+=2){let lo=20,hi=230;m.style.fontStretch=w+'%';
+    while(hi-lo>.5){const s=(lo+hi)/2;m.style.fontSize=s+'px';(m.offsetHeight<=b.clientHeight&&m.scrollWidth<=b.clientWidth)?lo=s:hi=s}
+    m.style.fontSize=lo+'px';if(m.offsetHeight>top.h+4)top={h:m.offsetHeight,w,lo}}
+  m.style.fontStretch=top.w+'%';m.style.fontSize=top.lo+'px'}
+document.fonts.load('600 40px "Mona Sans"').then(()=>document.fonts.ready).then(()=>{remplir();onresize=remplir});
+</script>
+</body></html>

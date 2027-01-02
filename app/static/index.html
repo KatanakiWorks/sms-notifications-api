@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>SMS Niger</title><meta name="theme-color" content="#0c3f33">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&display=swap">
+<style>
+:root{--bord:max(22px,calc(50vw - 260px));--vert:#0c3f33;--vert2:#175546;--clair:#f1f4ee;--fond:#eef1ea;--encre:#10211b;--gris:#52625a;--trait:#c6d0c6;--safran:#f5b53a}
+*{box-sizing:border-box;margin:0}
+body{font:450 17px/1.4 "Mona Sans",sans-serif;color:var(--encre);background:var(--fond);-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--safran);outline-offset:3px}
+svg{display:block;flex:none}
+h1{font-weight:650;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
+.agir{display:flex;align-items:center;justify-content:center;background:var(--safran);color:#1d1604;font-weight:650;font-size:20px;height:64px;border-radius:16px;letter-spacing:-.01em;padding:0 30px;flex:none}
+section{min-height:100dvh;display:none;flex-direction:column;padding:0 var(--bord) 22px}
+[data-e=accueil] .accueil,[data-e=qui] .qui,[data-e=message] .message,[data-e=duo] .duo{display:flex}
+[hidden]{display:none!important}
+
+/* Téléphones des clients : tout est en em, donc une seule taille à régler */
+.tel{width:17em;height:34.5em;background:#07100d;border-radius:2.6em;padding:.5em;flex:none}
+.ecran{background:#fbfcfa;color:#17201c;border-radius:2.15em;height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.ecran::before{content:"";position:absolute;top:.75em;left:50%;width:.72em;height:.72em;margin-left:-.36em;border-radius:50%;background:#07100d}
+.statut{display:flex;justify-content:space-between;align-items:center;padding:.75em 1.5em .5em;font-size:.78em;font-weight:600}
+.statut svg{width:2.9em;height:1em}
+.exp{display:flex;align-items:center;gap:.6em;padding:.75em 1em .8em;font-weight:650;font-size:1.12em;border-bottom:1px solid #e3e8e2}
+.exp svg{width:1em;height:1em}
+.fil{flex:1;overflow:auto;scrollbar-width:none;overflow-wrap:anywhere;padding:1em .9em}
+.fil time{display:block;text-align:center;font-size:.76em;color:#66736c;margin-bottom:1em}
+.bulle{background:#cde4d2;border-radius:1.25em 1.25em 1.25em .3em;padding:.7em .85em .75em;font-size:1.48em;line-height:1.24;font-weight:550;width:97%}
+.saisie{margin:.8em .9em 1.1em;border-radius:2em;background:#edf0ec;color:#66736c;padding:.65em 1.1em;font-size:.9em}
+/* Téléphone à touches */
+.petit{width:12em;height:28em;background:#dfe4dc;color:#17201c;border-radius:1.9em 1.9em 2.6em 2.6em;padding:1em .95em 1.2em;display:flex;flex-direction:column;flex:none}
+.petit>i{width:2.6em;height:.28em;border-radius:1em;background:#7d8a82;margin:0 auto .8em}
+.lcd{background:#07100d;border-radius:.7em;padding:.45em}
+.lcd div{background:#c9ddd6;border-radius:.3em;height:10.2em;padding:.45em .5em;display:flex;flex-direction:column;font-size:1.12em;line-height:1.2;font-weight:600}
+.lcd b{font-weight:750;margin-bottom:.3em}.lcd p{flex:1;overflow:hidden}
+.lcd small{display:flex;justify-content:space-between;font-size:.74em;font-weight:650}
+.nav{display:grid;grid-template-columns:1fr 3.3em 1fr;gap:.5em;margin:.9em 0 .7em;align-items:center}
+.nav span{height:1.5em;border-radius:.6em;background:#bcc6bd}
+.nav span:nth-child(2){height:3em;border-radius:1em;background:#aab6ac;border:.55em solid #bcc6bd}
+.nav span:first-child{border-bottom:.28em solid #2b8a55}.nav span:last-child{border-bottom:.28em solid #b23a2e}
+.touches{display:grid;grid-template-columns:repeat(3,1fr);gap:.42em .5em;flex:1}
+.touches span{background:#f4f6f2;border-radius:.55em;display:grid;place-items:center;font-weight:700;font-size:.95em}
+
+/* Accueil */
+.accueil{background:var(--vert);color:var(--clair)}
+.barre{height:62px;display:flex;align-items:center;justify-content:space-between;font-weight:700;flex:none}
+.barre a{font-weight:500}
+.accueil h1{font-size:39px;margin:2px 0 10px}
+.accueil .sous{color:#bcd0c5;font-size:17px;text-wrap:balance}
+.scene{display:flex;justify-content:space-between;align-items:flex-end;margin:auto 0;padding:14px 0 18px}
+.chez{display:flex;flex-direction:column;align-items:center;gap:9px;font-weight:600;font-size:16px}
+.chez .tel{font-size:11.7px}.chez .petit{font-size:11.2px}
+.f,.comment{display:none}
+
+/* Étapes */
+.titre{font-size:33px;margin:14px 0 20px}
+.avance{display:flex;align-items:center;gap:7px;height:62px;font-size:16px;color:var(--gris);flex:none}
+.avance span{flex:1}.avance i{width:38px;height:6px;border-radius:3px;background:var(--trait)}.avance i.ok{background:var(--vert)}
+.choix{flex:none;border:2px solid var(--vert);border-radius:18px;overflow:hidden;background:var(--vert)}
+.choix label{background:#fbfcfa;display:flex;align-items:center;gap:14px;padding:0 18px;height:58px;font-size:18px;font-weight:600;cursor:pointer}
+.choix label+label{border-top:1px solid var(--trait)}
+.choix em{font-style:normal;font-weight:450;font-size:16px;color:var(--gris);margin-left:auto}
+.choix span,.pers>span:first-of-type{min-width:0;overflow-wrap:anywhere}
+.choix input{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid #76867c;flex:none;margin:0}
+.choix label:has(:checked){background:var(--vert);color:var(--clair);height:72px;font-size:21px}.choix :checked{border:7px solid var(--safran)}
+.choix :checked~em{color:#c5d8cc}
+.choix label:focus-within{outline:3px solid var(--safran);outline-offset:-5px}.choix input:focus{outline:0}
+label.pers{cursor:pointer}.pers input{appearance:none;width:28px;height:28px;border:2px solid #76867c;border-radius:8px;margin:0;flex:none;display:grid;place-items:center}
+.pers input:checked{background:var(--vert);border-color:var(--vert)}.pers input:checked::after{content:"";width:7px;height:13px;border:solid var(--clair);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.liste{margin:24px 0 0}
+.sur{display:flex;align-items:center;justify-content:space-between;gap:16px}.sur h2{margin:0}.sur .plus{align-self:center;flex:none}
+.liste h2{font-size:17px;font-weight:600;margin-bottom:4px}
+.pers{display:flex;align-items:center;justify-content:space-between;padding:11px 0;gap:12px}
+.pers b{font-weight:600;font-size:18px;display:block;line-height:1.3}.pers small{font-size:16px;color:var(--gris)}
+.pers+.pers{border-top:1px solid var(--trait)}
+.plus{font-weight:600;color:var(--vert);padding:12px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;align-self:flex-start}
+.pied{margin-top:auto;padding-top:16px;display:flex;flex-direction:column}
+:is(.qui,.corps) .pied{position:sticky;bottom:0;background:var(--fond);margin:auto calc(var(--bord)*-1) -22px;padding:16px var(--bord) 22px}
+.agir:disabled{background:var(--trait);color:var(--gris);cursor:default}
+.modeles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.modeles button{border:1.5px solid #93a298;border-radius:10px;padding:0 12px;height:44px;font-size:16px;font-weight:550;white-space:nowrap}
+.modeles .oui{background:var(--vert);border-color:var(--vert);color:var(--clair)}
+textarea,.saisir{font:inherit;color:inherit;width:100%;background:#fff;border:2px solid var(--vert);border-radius:18px;padding:16px 18px}
+.champ{display:block;font-size:22px;line-height:1.3;font-weight:550;min-height:112px;max-height:38dvh;resize:none;field-sizing:content}
+.saisir{height:60px;padding:0 18px;font-size:20px;font-weight:550;margin-top:7px}
+::placeholder{color:#66736c;font-weight:450;opacity:1}
+.ligne{display:block;font-weight:600;margin-bottom:20px}.ligne small{display:block;font-weight:450;font-size:16px;color:var(--gris);margin-top:6px}
+.erreur{color:#a3241b;font-weight:600;margin:0 0 14px}.erreur:empty{display:none}
+.message .erreur{color:#ffd9d2}.message .erreur{margin-bottom:10px}
+.compte{font-size:16px;color:var(--gris);margin:9px 0 0}
+.test{font-size:16px;text-align:center;color:#d3e2d9;margin-bottom:10px}
+.apercu{background:var(--vert);color:var(--clair);margin:20px calc(var(--bord)*-1) 0;padding:18px var(--bord) 0;flex:1 1 150px;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.apercu p{font-weight:600;margin-bottom:14px}
+.apercu .tel{font-size:16px}
+.message{padding-bottom:0}
+.message .pied{background:var(--vert);margin:0 calc(var(--bord)*-1);padding:14px var(--bord) 22px;position:relative}
+
+/* Résultat, historique, ajout, clé : un panneau vert puis le contenu */
+.haut{background:var(--vert);color:var(--clair);margin:0 calc(var(--bord)*-1);padding:0 var(--bord) 26px}
+.haut h1{font-size:39px;margin:12px 0 0}
+.haut .bulle{width:100%;font-size:19px;color:#17201c;border-radius:20px 20px 5px 20px;padding:15px 18px;margin-top:20px;overflow-wrap:anywhere;white-space:pre-wrap}
+.haut .sous{color:#d3e2d9;margin-top:10px}
+.corps{flex:1;display:flex;flex-direction:column;padding-top:12px}.corps .liste{margin:0}
+.corps>.ligne:first-child,.corps form{margin-top:12px}.corps form{flex:1;display:flex;flex-direction:column}
+.avant{margin:22px calc(var(--bord)*-1) 0;padding:18px var(--bord) 10px;background:#dfe6dc}.avant h2{font-size:17px;font-weight:600}
+.pers .plus{align-self:center}.pers .non,.fait.non{color:#a3241b;font-weight:600}.pers a b{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pers>a{flex:1;min-width:0}
+.fait{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;color:#17634a;text-align:right}.fait.attente{color:var(--gris)}
+
+.bandeau{display:none}
+
+@media(min-width:1200px){
+  :root{--bord:72px;--droite:min(600px,32.6vw)}
+  .barre{height:92px;font-size:20px}
+  .f{display:flex}
+  .mob{display:none}
+  [data-e=accueil] .accueil{display:grid;grid-template:92px auto minmax(0,1fr)/minmax(0,1fr) auto;column-gap:40px;height:100dvh;min-height:0;padding-bottom:0;overflow:hidden}
+  .accueil .barre,.accueil h1{grid-column:1/3}
+  .accueil .mots{display:contents}
+  .accueil h1{font-size:min(84px,4.7vw);margin:12px 0 42px;white-space:nowrap}
+  .accueil .suite{grid-column:1;grid-row:3;padding:34px 0 56px;display:flex;flex-direction:column}
+  .comment{display:block;list-style:none;padding:0;margin-top:auto;font-size:21px;font-weight:550}
+  .comment li{display:flex;gap:16px;padding:13px 0;border-top:1px solid #2f6354}.comment b{color:var(--safran);width:16px}
+  .accueil .sous{font-size:min(25px,1.74vw);line-height:1.3;margin-bottom:34px;color:#d3e2d9}
+  .accueil .agir{height:76px;font-size:24px;padding:0 38px;width:max-content}
+  .scene{grid-column:2;grid-row:3;gap:28px;margin:0;padding:0;align-items:flex-start}
+  .chez{font-size:20px;gap:14px}.chez .tel{font-size:min(23px,1.277vw);height:60em}.chez .petit{font-size:min(23px,1.277vw)}
+  /* l'application : les deux questions, puis ce que le client verra */
+  :is([data-e=qui],[data-e=message]){display:grid;grid-template:84px minmax(0,1fr)/minmax(340px,29vw) minmax(0,1fr) var(--droite);height:100dvh;overflow:hidden}
+  :is([data-e=qui],[data-e=message]) :is(.qui,.message){display:flex;min-height:0}
+  :is([data-e=qui],[data-e=message]) .bandeau{display:flex;grid-column:1/3;padding:0 48px;align-items:center;justify-content:space-between;font-weight:700;font-size:19px}
+  .bandeau a+a{font-weight:500;font-size:17px}
+  .avance,.qui .pied{display:none}
+  .qui{grid-area:2/1;padding:0 6px 30px 48px;overflow-y:auto;scrollbar-width:thin}
+  .message{grid-area:2/2;padding:0 48px 30px 50px;overflow-y:auto}
+  .titre{font-size:30px;margin:18px 0 22px}
+  .champ{height:356px;max-height:calc(100dvh - 440px);min-height:170px;font-size:min(41px,2.85vw);line-height:1.25;padding:22px 24px;field-sizing:fixed;flex:none}
+  .champ.long{font-size:24px}
+  .apercu{position:absolute;right:0;top:0;width:var(--droite);height:100dvh;margin:0;padding:30px 0 0;font-size:20px}
+  .apercu .tel{font-size:min(22.2px,1.54vw,calc((100dvh - 110px)/35))}
+  .message .pied{background:none;margin:26px 0 0;padding:0}
+  .message .erreur{color:#a3241b}.test{color:var(--gris)}
+  .agir{height:76px;font-size:24px}
+  [data-e=duo] .duo{display:grid;grid-template-columns:minmax(0,44vw) minmax(0,1fr);height:100dvh;padding:0}
+  .haut{margin:0;padding:0 64px 48px 72px;overflow-y:auto}
+  .haut h1{font-size:min(68px,4.4vw);margin-top:24px}.haut .bulle{font-size:28px;line-height:1.28;padding:22px 26px;margin-top:32px}.haut .sous{font-size:20px}
+  .corps{padding:92px 72px 40px 64px;overflow-y:auto;max-width:800px}
+  .avant{margin:28px 0 0;padding:20px 24px 12px;border-radius:18px}.corps .pied{position:static;margin:0;padding:28px 0 0}
+}
+@media(min-width:1200px) and (max-height:760px){.comment{display:none}}
+</style></head>
+<body>
+<header class="bandeau"><a href="#">SMS Niger</a><a href="#envoyes">SMS envoyés</a></header>
+
+<section class="accueil">
+  <div class="barre"><span>SMS Niger</span><a href="#envoyes">SMS envoyés</a></div>
+  <div class="mots">
+    <h1>Écris un SMS. Tous tes clients le reçoivent.</h1>
+    <div class="suite"><p class="sous">Même sur un petit téléphone, même sans Internet.</p>
+    <a class="agir f" href="#qui">Écrire un SMS</a>
+    <ol class="comment"><li><b>1</b>Choisis tes clients</li><li><b>2</b>Écris ton message</li><li><b>3</b>Envoie à tous d'un coup</li></ol></div>
+  </div>
+  <div class="scene" role="img" aria-label="Exemple : le même SMS est affiché sur le téléphone de chaque client">
+    <div class="chez">Amadou<div class="tel"></div></div>
+    <div class="chez f">Fatima<div class="tel"></div></div>
+    <div class="chez">Ibrahim<div class="petit"></div></div>
+  </div>
+  <a class="agir mob" href="#qui">Écrire un SMS</a>
+</section>
+
+<section class="qui">
+  <div class="avance"><span>Étape 1 sur 2</span><i class="ok"></i><i></i></div>
+  <h1 class="titre">Qui doit recevoir le SMS&nbsp;?</h1>
+  <div class="choix" id="choix" role="radiogroup" aria-label="Qui doit recevoir le SMS"></div>
+  <div class="liste"><div class="sur"><h2 id="sur-gens"></h2><a class="plus" href="#ajouter">Ajouter</a></div><div id="gens"></div></div>
+  <div class="pied"><button class="agir" id="continuer">Continuer</button></div>
+</section>
+
+<section class="message">
+  <div class="avance"><span>Étape 2 sur 2</span><i class="ok"></i><i class="ok"></i></div>
+  <h1 class="titre"><label for="texte">Que veux&#8209;tu leur dire&nbsp;?</label></h1>
+  <div class="modeles" id="modeles"></div>
+  <textarea class="champ" id="texte" maxlength="1600" placeholder="Écris ton message ici"></textarea>
+  <p class="compte" id="compte" aria-live="polite"></p>
+  <div class="apercu"><p>Ce que tes clients verront</p><div class="tel" id="apercu"></div></div>
+  <div class="pied"><p class="erreur" id="err-envoi" role="alert"></p><p class="test" id="test" hidden>Mode test&nbsp;: aucun SMS ne part pour de vrai.</p><button class="agir" id="envoyer"></button></div>
+</section>
+
+<section class="duo"><div class="haut"><div class="barre"><a href="#" style="font-weight:700">SMS Niger</a><a href="#envoyes" id="lien-envoyes">SMS envoyés</a></div><div id="tete" aria-live="polite"></div></div><div class="corps" id="corps"></div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pl=n=>n+(n>1?' clients':' client');
+const MODELES={"Promo":"Promo : -20% sur toute la boutique aujourd'hui !","Commande prête":"Bonjour, votre commande est prête !","Offre":"Offre spéciale pour vous !"};
+const COCHE='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M3 10.5l5 5L17.5 5"/></svg>';
+let clients=[],config={},choix='tous',coches=new Set(),minuteur;
+
+async function api(chemin,corps,cle=localStorage.cle||''){
+  const o={headers:{'X-API-Key':cle}};
+  if(corps){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(corps)}
+  let r;
+  try{r=await fetch('/api'+chemin,o)}catch{throw Error('Le serveur ne répond pas. Vérifie ta connexion.')}
+  if(r.status===403){localStorage.removeItem('cle');location.hash='entrer';throw Error('Entre de nouveau ton numéro et ton code.')}
+  if(!r.ok){const d=(await r.json().catch(()=>({}))).detail;throw Error(typeof d==='string'?d:'Le serveur a refusé la demande ('+r.status+').')}
+  return r.json();
+}
+
+/* Le téléphone du client */
+const heure=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const tel=(sms,nom)=>`<div class="ecran"><div class="statut"><span>${heure()}</span><svg viewBox="0 0 44 15" fill="currentColor"><path d="M0 14L14 1v13z"/><rect x="21" y="3" width="20" height="10" rx="3"/><rect x="42" y="6" width="2" height="4"/></svg></div><div class="exp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2L4 8l6 6"/></svg>${esc(nom)}</div><div class="fil"><time>Aujourd'hui, ${heure()}</time><p class="bulle" style="white-space:pre-wrap"${sms?'':' hidden'}>${esc(sms)}</p></div><div class="saisie">Répondre</div></div>`;
+const petit=sms=>`<i></i><div class="lcd"><div><b>Ta boutique</b><p>${esc(sms)}</p><small><span>Options</span><span>Retour</span></small></div></div><div class="nav"><span></span><span></span><span></span></div><div class="touches">${[..."123456789*0#"].map(k=>`<span>${k}</span>`).join('')}</div>`;
+const beau=t=>t.replace(/ ([:!?])/g,'\u00a0$1').replace(/-(?=\d)/g,'\u2011');
+
+/* Nombre de SMS facturés : 160 caractères, ou 70 dès qu'un caractère sort de l'alphabet GSM 03.38 (ê, ç, ’, emoji...) */
+function mesure(t){
+  const hors=[...t].find(c=>!/[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\[\]~|€]/.test(c));
+  const n=hors?t.length:t.length+(t.match(/[\^{}\\\[\]~|€]/g)||[]).length,[un,suite]=hors?[70,67]:[160,153];
+  return{n:t.length,sms:n<=un?1:Math.ceil(n/suite),hors};
+}
+
+/* Étape 1 : qui */
+const groupes=()=>{const g=new Map();clients.forEach(c=>new Set(c.tags.split(',').map(t=>t.trim()).filter(Boolean)).forEach(t=>g.set(t,[...(g.get(t)||[]),c])));return g};
+const retenus=()=>choix==='tous'?clients:choix==='main'?clients.filter(c=>coches.has(c.id)):groupes().get(choix.slice(2))||[];
+const ligne=(c,fin)=>`<span><b>${esc(c.name)}</b>${c.name===c.phone?'':`<small>${esc(joli(c.phone))}</small>`}</span>${fin}`;
+const joli=p=>/^\+227\d{8}$/.test(p)?p.replace(/(\+227)(\d\d)(\d\d)(\d\d)(\d\d)/,'$1 $2 $3 $4 $5'):p;
+function dessineQui(){
+  if(choix.startsWith('g:')&&!groupes().has(choix.slice(2)))choix='tous';
+  const r=(v,t,n)=>`<label><input type="radio" name="qui" value="${esc(v)}"${v===choix?' checked':''}><span>${esc(t)}</span><em>${n}</em></label>`;
+  $('choix').hidden=!clients.length;
+  $('choix').innerHTML=r('tous','Tous mes clients',clients.length)+[...groupes()].map(([t,l])=>r('g:'+t,'Seulement '+(t==='vip'?'les VIP':t[0].toUpperCase()+t.slice(1)),l.length)).join('')+r('main','Je choisis moi-même','');
+  dessineGens();
+}
+function dessineGens(){
+  const l=retenus(),main=choix==='main';
+  $('sur-gens').textContent=!clients.length?"Tu n'as pas encore de client. Ajoute le premier pour pouvoir lui écrire.":main?'Touche ceux qui doivent le recevoir':'Ils vont le recevoir';
+  $('gens').innerHTML=main?(clients.length>8?'<input class="saisir" id="filtre" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un client">':'')+clients.map(c=>`<label class="pers">${ligne(c,`<input type="checkbox" value="${c.id}"${coches.has(c.id)?' checked':''}>`)}</label>`).join('')
+    :l.slice(0,5).map(c=>`<div class="pers">${ligne(c,`<span class="fait">${COCHE}</span>`)}</div>`).join('')+(l.length>5?`<div class="pers">et ${l.length-5} autres</div>`:'');
+  compte();
+}
+$('choix').onchange=e=>{choix=e.target.value;dessineGens()};
+$('gens').onchange=e=>{if(e.target.type!=='checkbox')return;coches[e.target.checked?'add':'delete'](+e.target.value);compte()};
+$('gens').oninput=e=>{if(e.target.id!=='filtre')return;const q=e.target.value.toLowerCase().replace(/\s/g,'');document.querySelectorAll('#gens label').forEach(l=>l.hidden=!l.textContent.toLowerCase().replace(/\s/g,'').includes(q))};
+$('continuer').onclick=()=>location.hash=clients.length?'message':'ajouter';
+
+/* Étape 2 : le message */
+$('modeles').innerHTML=Object.keys(MODELES).map(m=>`<button type="button">${m}</button>`).join('');
+$('modeles').onclick=e=>{const t=MODELES[e.target.textContent];if(!t)return;const v=$('texte').value;
+  if(v.trim()&&!Object.values(MODELES).includes(v)&&!confirm('Remplacer le texte que tu as écrit ?'))return;$('texte').value=t;compte()};
+$('texte').oninput=compte;
+function compte(){
+  const t=$('texte').value,{n,sms,hors}=mesure(t),q=retenus().length;
+  $('texte').classList.toggle('long',n>90);
+  $('compte').textContent=!n?'':`${n} caractère${n>1?'s':''}, donc ${sms} SMS par client${hors&&sms>1?`. Le « ${hors} » prend plus de place.`:''}`;
+  document.querySelectorAll('#modeles button').forEach(b=>b.classList.toggle('oui',MODELES[b.textContent]===t));
+  const b=$('apercu').querySelector('.bulle');if(b){b.textContent=t;b.hidden=!t}
+  $('continuer').disabled=!q&&!!clients.length;$('continuer').textContent=q?'Continuer':clients.length?'Choisis au moins un client':'Ajouter un client';
+  $('envoyer').disabled=!q||!t.trim();$('envoyer').textContent=q?'Envoyer à '+pl(q):'Choisis au moins un client';
+}
+async function envoie(contenu,ids,bouton,erreur){
+  bouton.disabled=true;erreur.textContent='';
+  try{const m=await api('/messages/send',{content:contenu,recipient_ids:ids});location.hash='sms-'+m.id;return true}
+  catch(e){erreur.textContent=e.message+(e.message.startsWith('Le serveur ne')?' Regarde « SMS envoyés » avant de recommencer.':'');bouton.disabled=false}
+}
+$('envoyer').onclick=async()=>{if(await envoie($('texte').value.trim(),retenus().map(c=>c.id),$('envoyer'),$('err-envoi')))$('texte').value='';compte()};
+
+/* Résultat et historique */
+const date=s=>{const d=new Date(s.replace(' ','T')+'Z'),h=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?'à '+h:'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+h};
+const detail=async m=>{const l=await api(`/messages/${m.id}/recipients`);return{...m,l,ok:l.filter(r=>r.status==='sent'),non:l.filter(r=>r.status==='failed'),simule:l.length>0&&l.some(r=>r.provider_id==='console-sim')}};
+const raison=e=>/refus|10061|timed? ?out|connect|resolve|getaddrinfo/i.test(e)?"Le service qui envoie les SMS ne répond pas.":/HTTP 40[13]/.test(e)?"L'opérateur refuse la clé enregistrée sur le serveur.":'Raison : '+e.slice(0,140);
+function resume(m){
+  const qui=m.ok.length===1?m.ok[0].client_name:pl(m.ok.length||m.recipient_count),q=date(m.created_at);
+  if(m.status==='sending'||m.status==='pending')return`<small>Envoi en cours</small>`;
+  if(m.status==='failed')return`<small class="non">Pas parti${m.non.length?' chez '+pl(m.non.length):''}</small>`;
+  if(m.status==='partial')return`<small class="non">Pas parti chez ${pl(m.non.length)} sur ${m.l.length}</small>`;
+  return`<small>${m.simule?'Simulé pour':'Parti chez'} ${esc(qui)} ${q}</small>`;
+}
+/* Clients en échec à qui le même texte n'a pas été renvoyé depuis : on évite les doubles envois */
+const reste=(m,details)=>m.non.filter(r=>!details.some(x=>x.id>m.id&&x.content===m.content&&x.l.some(y=>y.client_id===r.client_id)));
+const historique=(l,details)=>l.map(m=>`<div class="pers"><a href="#sms-${m.id}"><b>${esc(m.content)}</b>${resume(m)}</a>${reste(m,details).length?`<a class="plus" style="flex:none" href="#sms-${m.id}">Renvoyer</a>`:''}</div>`).join('');
+
+async function montreSms(id){
+  const debut=Date.now();
+  const tour=async()=>{
+    const tous=await api('/messages/?limit=200');
+    const m=await detail(tous.find(x=>x.id===id)||await api('/messages/'+id));
+    if(location.hash!=='#sms-'+id)return;
+    const cours=m.status==='sending',n=m.l.length||m.recipient_count||1;
+    const titre=cours?`Envoi à ${pl(n)}…`:m.status==='failed'?"Ton SMS n'est pas parti.":m.status==='partial'?`Ton SMS est parti chez ${pl(m.ok.length)} sur ${n}.`:m.simule?`Test réussi pour ${pl(n)}.`:`Ton SMS est parti chez ${pl(n)}.`;
+    $('tete').innerHTML=`<h1>${titre}</h1>${m.simule?'<p class="sous">Aucun SMS n\'est parti pour de vrai.</p>':''}${cours&&Date.now()-debut>6e4?'<p class="sous">C\'est plus long que prévu. Tu peux fermer cette page, l\'envoi continue.</p>':''}<p class="bulle">${esc(m.content)}</p>`;
+    const etat=r=>r.status==='sent'?`<span class="fait">${COCHE}${r.provider_id==='console-sim'?'Simulé':'Parti'} ${date(r.sent_at)}</span>`:r.status==='failed'?'<span class="fait non">Pas parti</span>':'<span class="fait attente">En cours</span>';
+    const avant=tous.filter(x=>x.id<id).slice(0,2),d=await Promise.all(avant.map(detail)),rates=[m,...d].filter(x=>x.non.length).map(x=>x.content);
+    const details=[m,...d,...await Promise.all(tous.filter(x=>x.id>id&&rates.includes(x.content)).map(detail))],encore=reste(m,details);
+    if(location.hash!=='#sms-'+id)return;
+    $('corps').innerHTML=(m.non.length?`<p class="erreur">${esc(raison(m.non[0].error||''))}</p>`:'')+`<div class="liste">${[...m.non,...m.l.filter(r=>r.status!=='failed')].map(r=>`<div class="pers">${ligne({name:r.client_name,phone:r.phone},etat(r))}</div>`).join('')}</div>`
+      +(d.length?`<div class="avant"><h2>Avant celui-ci</h2>${historique(d,details)}</div>`:'')
+      +`<div class="pied"><p class="erreur" id="err-renvoi" role="alert"></p>${encore.length?`<button class="agir" id="renvoyer">Renvoyer à ${pl(encore.length)}</button>`:cours?'':'<a class="agir" href="#qui">Écrire un autre SMS</a>'}</div>`;
+    const b=$('renvoyer');if(b)b.onclick=()=>envoie(m.content,encore.map(r=>r.client_id),b,$('err-renvoi'));
+    if(cours)minuteur=setTimeout(()=>tour().catch(echec),1500);
+  };
+  await tour();
+}
+async function montreEnvoyes(){
+  const tous=await api('/messages/?limit=200'),l=await Promise.all(tous.slice(0,30).map(detail));
+  if(location.hash!=='#envoyes')return;
+  $('tete').innerHTML='<h1>SMS envoyés</h1>';
+  $('corps').innerHTML=`<div class="liste">${l.length?historique(l,l):"<h2>Aucun SMS envoyé pour l'instant.</h2>"}</div>${tous.length>30?'<p class="compte">Les 30 derniers sont affichés.</p>':''}<button class="plus" id="sortir">Me déconnecter</button><div class="pied"><a class="agir" href="#qui">Écrire un SMS</a></div>`;
+  $('sortir').onclick=async()=>{try{await api('/account/logout',{});localStorage.removeItem('cle');location.hash='entrer'}catch(e){echec(e)}};
+}
+function echec(e){if(!/^#(entrer|compte)$/.test(location.hash)){$('tete').innerHTML='<h1>Ça ne répond pas.</h1>';$('corps').innerHTML=`<p class="erreur">${esc(e.message)}</p><div class="pied"><button class="agir" onclick="route()">Réessayer</button></div>`;document.body.dataset.e='duo'}}
+
+/* Numéro au format international, ou '' s'il ne va pas */
+const MAUVAIS_NUMERO='Ce numéro ne va pas. Il faut 8 chiffres pour le Niger, ou le numéro complet avec +.';
+function numero(v){
+  let p=v.replace(/[\s.()-]/g,'').replace(/^00/,'+');
+  if(/^\d{8}$/.test(p))p='+227'+p;else if(/^227\d{8}$/.test(p))p='+'+p;
+  return /^\+\d{8,15}$/.test(p)&&(!p.startsWith('+227')||p.length===12)?p:'';
+}
+
+/* Ajouter un client */
+function montreAjouter(){
+  $('tete').innerHTML='<h1>Ajouter un client</h1>';
+  $('corps').innerHTML=`<form><label class="ligne">Nom<input class="saisir" name="nom" required maxlength="200" autocomplete="off"></label><label class="ligne">Numéro<input class="saisir" name="tel" type="tel" required autocomplete="off"><small>Pour le Niger, les 8 chiffres suffisent.</small></label><label class="ligne">Groupes, si tu veux<input class="saisir" name="tags" autocomplete="off" autocapitalize="none"><small>Par exemple : vip, niamey</small></label><div class="pied"><p class="erreur" role="alert"></p><button class="agir">Ajouter ce client</button></div></form>`;
+  const f=$('corps').firstChild;f.nom.focus();
+  f.onsubmit=async e=>{e.preventDefault();const err=f.querySelector('.erreur'),b=f.querySelector('.agir');err.textContent='';
+    const p=numero(f.tel.value);
+    if(!p){err.textContent=MAUVAIS_NUMERO;f.tel.focus();return}
+    b.disabled=true;
+    try{const c=await api('/clients/',{name:f.nom.value.trim(),phone:p,tags:f.tags.value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean).join(',')});if(choix==='main')coches.add(c.id);location.hash='qui'}
+    catch(x){err.textContent=x.message;b.disabled=false}};
+}
+/* Entrer : numéro + code secret. La clé d'installation ne sert qu'à créer le compte ou à changer un code oublié. */
+function montreEntrer(){
+  const neuf=location.hash==='#compte';
+  $('tete').innerHTML=neuf?'<h1>Choisis ton code secret</h1>':'<h1>Entre dans ta boutique</h1>';
+  $('corps').innerHTML=`<form><label class="ligne">Ton numéro<input class="saisir" name="tel" type="tel" required autocomplete="username"></label><label class="ligne">${neuf?'Ton nouveau code secret':'Ton code secret'}<input class="saisir" name="code" type="password" inputmode="numeric" maxlength="6" required autocomplete="${neuf?'new':'current'}-password"><small>6 chiffres</small></label>${neuf?`<label class="ligne">Encore une fois, le même code<input class="saisir" name="code2" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password"></label><label class="ligne">Clé d'installation<input class="saisir" name="cle" type="password" required autocomplete="off"><small>La personne qui a installé SMS Niger l'a. Elle ne sert qu'ici.</small></label>`:''}<a class="plus" href="#${neuf?'entrer':'compte'}">${neuf?"J'ai déjà un code":'Première fois, ou code oublié ?'}</a><div class="pied"><p class="erreur" role="alert"></p><button class="agir">${neuf?'Garder ce code':'Entrer'}</button></div></form>`;
+  const f=$('corps').firstChild,err=f.querySelector('.erreur'),b=f.querySelector('.agir');
+  f.tel.value=localStorage.numero||'';(f.tel.value?f.code:f.tel).focus();
+  f.onsubmit=async e=>{e.preventDefault();err.textContent='';
+    const phone=numero(f.tel.value),code=f.code.value;
+    if(!phone){err.textContent=MAUVAIS_NUMERO;f.tel.focus();return}
+    if(!/^[0-9]{6}$/.test(code)){err.textContent='Le code doit avoir 6 chiffres.';f.code.focus();return}
+    if(neuf&&code!==f.code2.value){err.textContent='Les deux codes ne sont pas pareils.';f.code2.focus();return}
+    if(neuf&&/[^\x20-\x7e]/.test(f.cle.value)){err.textContent="La clé d'installation n'est pas la bonne.";return}
+    b.disabled=true;
+    try{localStorage.cle=(await api(neuf?'/account/':'/account/login',{phone,code},neuf?f.cle.value.trim():'')).token;localStorage.numero=phone;location.hash=''}
+    catch(x){err.textContent=x.message;b.disabled=false}};
+}
+
+async function route(){
+  clearTimeout(minuteur);
+  const h=location.hash.slice(1);
+  const dehors=h==='entrer'||h==='compte';
+  if(!dehors&&!localStorage.cle){location.hash='entrer';return}
+  const duo=dehors||/^(sms-\d+|envoyes|ajouter)$/.test(h);
+  $('lien-envoyes').hidden=dehors;
+  if(duo){$('tete').innerHTML='';$('corps').innerHTML=''}
+  document.body.dataset.e=duo?'duo':h==='qui'||h==='message'?h:'accueil';
+  scrollTo(0,0);
+  try{
+    if(dehors)return montreEntrer();
+    if(h==='ajouter')return montreAjouter();
+    if(h==='envoyes')return await montreEnvoyes();
+    if(h.startsWith('sms-'))return await montreSms(+h.slice(4));
+    if(h==='qui'||h==='message'){
+      [config,clients]=await Promise.all([api('/config'),api('/clients/')]);
+      $('test').hidden=!config.test;$('err-envoi').textContent='';
+      $('apercu').innerHTML=tel($('texte').value,config.sender||(config.test?'Ta boutique':'Ton numéro'));
+      dessineQui();
+    }
+  }catch(e){echec(e)}
+}
+document.querySelectorAll('.scene .tel').forEach(x=>x.innerHTML=tel(beau(MODELES.Promo),'Ta boutique'));
+document.querySelector('.scene .petit').innerHTML=petit(beau(MODELES.Promo));
+addEventListener('hashchange',route);route();
+</script>
+</body></html>
